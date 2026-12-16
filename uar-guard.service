@@ -1,0 +1,20 @@
+[Unit]
+Description=Use-After-Rebirth guard (CVE-2026-143204/143466 stopgap, BPF LSM)
+After=network.target
+# A kernel without the hooks makes the loader fail at start: after 3 tries
+# in 2 minutes give up and mail (uar-guard-down).
+StartLimitIntervalSec=120
+StartLimitBurst=3
+OnFailure=uar-guard-down.service
+
+[Service]
+Environment=UAR_MODE=0
+EnvironmentFile=-/etc/uar-guard.conf
+ExecStart=/usr/local/lib/uar-guard/uar-guard ${UAR_MODE}
+# "active" only once the program is attached (the loader creates the file).
+ExecStartPost=/bin/sh -c 'for i in $(seq 120); do [ -e /run/uar-guard.ready ] && exit 0; sleep 0.5; done; exit 1'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
