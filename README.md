@@ -87,6 +87,15 @@ Per-socket storage (`BPF_MAP_TYPE_SK_STORAGE`) is freed with the socket and
 is not inherited by accepted sockets, so a new socket never sees an old
 one's history.
 
+## Why refuse instead of kill
+
+An earlier version (bpftrace, in paijp/vps-mcp) let the call run and then
+sent SIGKILL to the caller. That can be bypassed: if the socket is shared
+with another process (fork, or passed over a UNIX socket), the killed
+process's partner keeps the socket in the dangerous state and carries on;
+other threads may also run until the signal lands. Refusing the call in
+the LSM hook means the state is never created.
+
 ## Limits
 
 - It protects only while the service runs. Root on the host can stop it,
