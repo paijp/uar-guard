@@ -42,6 +42,7 @@ static void notify(unsigned pid, unsigned uid)
 		if (fd >= 0) {
 			dup2(fd, 0); dup2(fd, 1); dup2(fd, 2);
 		}
+		signal(SIGCHLD, SIG_DFL);	/* or sendmail cannot wait for its children */
 		execl(NOTIFY, NOTIFY, "hit", p, u, (char *)NULL);
 		_exit(127);
 	}
