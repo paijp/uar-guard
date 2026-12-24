@@ -20,7 +20,11 @@ def run(case):
         s = socket.socket()
         s.connect(srv.getsockname())
         libc.connect(s.fileno(), struct.pack("H", 0) + b"\0" * 14, 16)
-        s.listen()
+        try:
+            s.listen()
+        except OSError as e:
+            if refused(e):
+                raise   # otherwise EINVAL: a fixed kernel refuses it by itself
     elif case == "143204b":
         # listen(), shutdown() (disconnects the listener), then connect()
         s = socket.socket()
